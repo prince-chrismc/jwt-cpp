@@ -125,6 +125,7 @@ namespace jwt {
 		};
 		/**
 		 * \brief Error category for RSA errors
+		 * \return The singleton error category for RSA errors.
 		 */
 		inline std::error_category& rsa_error_category() {
 			class rsa_error_cat : public std::error_category {
@@ -153,6 +154,8 @@ namespace jwt {
 		}
 		/**
 		 * \brief Converts JWT-CPP errors into generic STL error_codes
+		 * \param e RSA error value.
+		 * \return The corresponding standard error code.
 		 */
 		inline std::error_code make_error_code(rsa_error e) { return {static_cast<int>(e), rsa_error_category()}; }
 		/**
@@ -177,6 +180,7 @@ namespace jwt {
 		};
 		/**
 		 * \brief Error category for ECDSA errors
+		 * \return The singleton error category for ECDSA errors.
 		 */
 		inline std::error_category& ecdsa_error_category() {
 			class ecdsa_error_cat : public std::error_category {
@@ -209,6 +213,8 @@ namespace jwt {
 		}
 		/**
 		 * \brief Converts JWT-CPP errors into generic STL error_codes
+		 * \param e ECDSA error value.
+		 * \return The corresponding standard error code.
 		 */
 		inline std::error_code make_error_code(ecdsa_error e) { return {static_cast<int>(e), ecdsa_error_category()}; }
 
@@ -228,6 +234,7 @@ namespace jwt {
 		};
 		/**
 		 * \brief Error category for verification errors
+		 * \return The singleton error category for signature verification errors.
 		 */
 		inline std::error_category& signature_verification_error_category() {
 			class verification_error_cat : public std::error_category {
@@ -260,6 +267,8 @@ namespace jwt {
 		}
 		/**
 		 * \brief Converts JWT-CPP errors into generic STL error_codes
+		 * \param e Signature verification error value.
+		 * \return The corresponding standard error code.
 		 */
 		inline std::error_code make_error_code(signature_verification_error e) {
 			return {static_cast<int>(e), signature_verification_error_category()};
@@ -287,6 +296,7 @@ namespace jwt {
 		};
 		/**
 		 * \brief Error category for signature generation errors
+		 * \return The singleton error category for signature generation errors.
 		 */
 		inline std::error_category& signature_generation_error_category() {
 			class signature_generation_error_cat : public std::error_category {
@@ -330,6 +340,8 @@ namespace jwt {
 		}
 		/**
 		 * \brief Converts JWT-CPP errors into generic STL error_codes
+		 * \param e Signature generation error value.
+		 * \return The corresponding standard error code.
 		 */
 		inline std::error_code make_error_code(signature_generation_error e) {
 			return {static_cast<int>(e), signature_generation_error_category()};
@@ -349,6 +361,7 @@ namespace jwt {
 		};
 		/**
 		 * \brief Error category for token verification errors
+		 * \return The singleton error category for token verification errors.
 		 */
 		inline std::error_category& token_verification_error_category() {
 			class token_verification_error_cat : public std::error_category {
@@ -375,12 +388,18 @@ namespace jwt {
 		}
 		/**
 		 * \brief Converts JWT-CPP errors into generic STL error_codes
+		 * \param e Token verification error value.
+		 * \return The corresponding standard error code.
 		 */
 		inline std::error_code make_error_code(token_verification_error e) {
 			return {static_cast<int>(e), token_verification_error_category()};
 		}
 		/**
 		 * \brief Raises an exception if any JWT-CPP error codes are active
+		 * \param ec Error code to convert to an exception if it represents a library error.
+		 * \throws rsa_exception, ecdsa_exception, signature_verification_exception,
+		 *         signature_generation_exception, or token_verification_exception
+		 *         when \p ec belongs to the corresponding category.
 		 */
 		inline void throw_if_error(std::error_code ec) {
 			if (ec) {
@@ -539,6 +558,7 @@ namespace jwt {
 		 * \param certstr			String containing the certificate encoded as pem
 		 * \param pw				Password used to decrypt certificate (leave empty if not encrypted)
 		 * \param ec				error_code for error_detection (gets cleared if no error occurred)
+		 * \return Public key encoded in PEM format, or an empty string on error.
 		 */
 		template<typename error_category = error::rsa_error>
 		std::string extract_pubkey_from_cert(const std::string& certstr, const std::string& pw, std::error_code& ec) {
@@ -575,6 +595,7 @@ namespace jwt {
 		 * \tparam error_category	jwt::error enum category to match with the keys being used
 		 * \param certstr			String containing the certificate encoded as pem
 		 * \param pw				Password used to decrypt certificate (leave empty if not encrypted)
+		 * \return Public key encoded in PEM format.
 		 * \throw					templated error_category's type exception if an error occurred
 		 */
 		template<typename error_category = error::rsa_error>
@@ -590,6 +611,7 @@ namespace jwt {
 		 *
 		 * \param cert_der_str 	String containing the certificate encoded as base64 DER
 		 * \param ec			error_code for error_detection (gets cleared if no error occurs)
+		 * \return Certificate encoded in PEM format, or an empty string on error.
 		 */
 		inline std::string convert_der_to_pem(const std::string& cert_der_str, std::error_code& ec) {
 			ec.clear();
@@ -625,6 +647,7 @@ namespace jwt {
 		 * \param cert_base64_der_str 	String containing the certificate encoded as base64 DER
 		 * \param decode 				The function to decode the cert
 		 * \param ec					error_code for error_detection (gets cleared if no error occurs)
+		 * \return Certificate encoded in PEM format, or an empty string on error.
 		 */
 		template<typename Decode>
 		std::string convert_base64_der_to_pem(const std::string& cert_base64_der_str, Decode decode,
@@ -646,6 +669,7 @@ namespace jwt {
 		 *
 		 * \param cert_base64_der_str 	String containing the certificate encoded as base64 DER
 		 * \param decode 				The function to decode the cert
+		 * \return Certificate encoded in PEM format.
 		 * \throw						rsa_exception if an error occurred
 		 */
 		template<typename Decode>
@@ -660,6 +684,7 @@ namespace jwt {
 		 * \brief Convert the certificate provided as DER to PEM.
 		 *
 		 * \param cert_der_str 	String containing the DER certificate
+		 * \return Certificate encoded in PEM format.
 		 * \throw				rsa_exception if an error occurred
 		 */
 		inline std::string convert_der_to_pem(const std::string& cert_der_str) {
@@ -678,6 +703,7 @@ namespace jwt {
 		 *
 		 * \param cert_base64_der_str 	String containing the certificate encoded as base64 DER
 		 * \param ec					error_code for error_detection (gets cleared if no error occurs)
+		 * \return Certificate encoded in PEM format, or an empty string on error.
 		 */
 		inline std::string convert_base64_der_to_pem(const std::string& cert_base64_der_str, std::error_code& ec) {
 			auto decode = [](const std::string& token) {
@@ -693,6 +719,7 @@ namespace jwt {
 		 * [here](https://tools.ietf.org/html/rfc7517#section-4.7)
 		 *
 		 * \param cert_base64_der_str 	String containing the certificate encoded as base64 DER
+		 * \return Certificate encoded in PEM format.
 		 * \throw						rsa_exception if an error occurred
 		 */
 		inline std::string convert_base64_der_to_pem(const std::string& cert_base64_der_str) {
@@ -711,6 +738,7 @@ namespace jwt {
 		 * \param key		String containing the certificate encoded as pem
 		 * \param password	Password used to decrypt certificate (leave empty if not encrypted)
 		 * \param ec		error_code for error_detection (gets cleared if no error occurs)
+		 * \return Public key handle, or an empty handle on error.
 		 */
 		template<typename error_category = error::rsa_error>
 		evp_pkey_handle load_public_key_from_string(const std::string& key, const std::string& password,
@@ -762,6 +790,7 @@ namespace jwt {
 		 * \tparam error_category	jwt::error enum category to match with the keys being used
 		 * \param key				String containing the certificate encoded as pem
 		 * \param password			Password used to decrypt certificate (leave empty if not encrypted)
+		 * \return Public key handle.
 		 * \throw					Templated error_category's type exception if an error occurred
 		 */
 		template<typename error_category = error::rsa_error>
@@ -779,6 +808,7 @@ namespace jwt {
 		 * \param key				String containing a private key as pem
 		 * \param password			Password used to decrypt key (leave empty if not encrypted)
 		 * \param ec				error_code for error_detection (gets cleared if no error occurs)
+		 * \return Private key handle, or an empty handle on error.
 		 */
 		template<typename error_category = error::rsa_error>
 		inline evp_pkey_handle load_private_key_from_string(const std::string& key, const std::string& password,
@@ -806,6 +836,7 @@ namespace jwt {
 		 * \tparam error_category	jwt::error enum category to match with the keys being used
 		 * \param key				String containing a private key as pem
 		 * \param password			Password used to decrypt key (leave empty if not encrypted)
+		 * \return Private key handle.
 		 * \throw					Templated error_category's type exception if an error occurred
 		 */
 		template<typename error_category = error::rsa_error>
@@ -826,6 +857,7 @@ namespace jwt {
 		 * \param key		String containing the certificate encoded as pem
 		 * \param password	Password used to decrypt certificate (leave empty if not encrypted)
 		 * \param ec		error_code for error_detection (gets cleared if no error occurs)
+		 * \return Public key handle, or an empty handle on error.
 		 */
 		inline evp_pkey_handle load_public_ec_key_from_string(const std::string& key, const std::string& password,
 															  std::error_code& ec) {
@@ -887,6 +919,7 @@ namespace jwt {
 		 *
 		 * \param key		String containing the certificate or key encoded as pem
 		 * \param password	Password used to decrypt certificate or key (leave empty if not encrypted)
+		 * \return Public key handle.
 		 * \throw			ecdsa_exception if an error occurred
 		 */
 		inline evp_pkey_handle load_public_ec_key_from_string(const std::string& key,
@@ -905,6 +938,7 @@ namespace jwt {
 		 * \param key		String containing a private key as pem
 		 * \param password	Password used to decrypt key (leave empty if not encrypted)
 		 * \param ec		error_code for error_detection (gets cleared if no error occurs)
+		 * \return Private key handle, or an empty handle on error.
 		 */
 		inline evp_pkey_handle load_private_ec_key_from_string(const std::string& key, const std::string& password,
 															   std::error_code& ec) {
@@ -1092,6 +1126,7 @@ namespace jwt {
 		 *
 		 * \param key		String containing a private key as pem
 		 * \param password	Password used to decrypt key (leave empty if not encrypted)
+		 * \return Private key handle.
 		 * \throw			ecdsa_exception if an error occurred
 		 */
 		inline evp_pkey_handle load_private_ec_key_from_string(const std::string& key,
@@ -1343,8 +1378,8 @@ namespace jwt {
 	 * \brief Various cryptographic algorithms when working with JWT
 	 *
 	 * JWT (JSON Web Tokens) signatures are typically used as the payload for a JWS (JSON Web Signature) or
-	 * JWE (JSON Web Encryption). Both of these use various cryptographic as specified by
-	 * [RFC7518](https://tools.ietf.org/html/rfc7518) and are exposed through the a [JOSE
+	 * JWE (JSON Web Encryption). JWS and JWE use cryptographic algorithms specified by
+	 * [RFC7518](https://tools.ietf.org/html/rfc7518) and are exposed through a [JOSE
 	 * Header](https://tools.ietf.org/html/rfc7515#section-4) which points to one of the JWA [JSON Web
 	 * Algorithms](https://tools.ietf.org/html/rfc7518#section-3.1)
 	 */
@@ -1352,22 +1387,26 @@ namespace jwt {
 		/**
 		 * \brief "none" algorithm.
 		 *
-		 * Returns and empty signature and checks if the given signature is empty.
+		 * Returns an empty signature and checks if the given signature is empty.
 		 * See [RFC 7518 Section 3.6](https://datatracker.ietf.org/doc/html/rfc7518#section-3.6)
 		 * for more information.
 		 */
 		struct none {
 			/**
 			 * \brief Return an empty string
+			 * \param data Data to sign (unused by the "none" algorithm).
+			 * \param ec Error code, cleared on success.
+			 * \return An empty signature.
 			 */
-			std::string sign(const std::string& /*unused*/, std::error_code& ec) const {
+			std::string sign(const std::string& data, std::error_code& ec) const {
+				(void)data;
 				ec.clear();
 				return {};
 			}
 			/**
 			 * \brief Check if the given signature is empty.
 			 *
-			 * JWT's with "none" algorithm should not contain a signature.
+			 * JWTs with the "none" algorithm should not contain a signature.
 			 * \param signature Signature data to verify
 			 * \param ec		error_code filled with details about the error
 			 */
@@ -1375,7 +1414,8 @@ namespace jwt {
 				ec.clear();
 				if (!signature.empty()) { ec = error::signature_verification_error::invalid_signature; }
 			}
-			/// Get algorithm name
+			/// \brief Get algorithm name.
+			/// \return The JOSE algorithm name, "none".
 			std::string name() const { return "none"; }
 		};
 		/**
@@ -2462,7 +2502,7 @@ namespace jwt {
 			// TODO(prince-chrismc): I am not convienced this is meaningful anymore
 			static_assert(
 				value,
-				"object_type must implementate the subscription operator '[]' taking string_type as an argument");
+				"object_type must implement the subscript operator '[]' taking string_type as an argument");
 		};
 
 		template<typename object_type, typename value_type, typename string_type>
@@ -2598,7 +2638,7 @@ namespace jwt {
 		/**
 		 * The reason behind this is to provide an expressive abstraction without
 		 * over complicating the API. For more information take the time to read
-		 * https://github.com/nlohmann/json/issues/774. It maybe be expanded to
+		 * https://github.com/nlohmann/json/issues/774. It may be expanded to
 		 * support custom string types.
 		 */
 		static_assert(std::is_same<typename json_traits::string_type, std::string>::value ||
@@ -2622,6 +2662,7 @@ namespace jwt {
 		 */
 		using set_t = std::set<typename json_traits::string_type>;
 
+		/// Construct a claim containing a default-initialized JSON value.
 		basic_claim() = default;
 		basic_claim(const basic_claim&) = default;
 		basic_claim(basic_claim&&) = default;
@@ -2629,13 +2670,39 @@ namespace jwt {
 		basic_claim& operator=(basic_claim&&) = default;
 		~basic_claim() = default;
 
+		/**
+		 * Construct a string claim.
+		 * \param s String value to store.
+		 */
 		JWT_CLAIM_EXPLICIT basic_claim(typename json_traits::string_type s) : val(std::move(s)) {}
+		/**
+		 * Construct a date claim, stored as seconds since the Unix epoch.
+		 * \param d Date value to store.
+		 */
 		JWT_CLAIM_EXPLICIT basic_claim(const date& d)
 			: val(typename json_traits::integer_type(
 				  std::chrono::duration_cast<std::chrono::seconds>(d.time_since_epoch()).count())) {}
+		/**
+		 * Construct an array claim.
+		 * \param a Array value to store.
+		 */
 		JWT_CLAIM_EXPLICIT basic_claim(typename json_traits::array_type a) : val(std::move(a)) {}
+		/**
+		 * Construct a claim from a JSON value.
+		 * \param v JSON value to store.
+		 */
 		JWT_CLAIM_EXPLICIT basic_claim(typename json_traits::value_type v) : val(std::move(v)) {}
+		/**
+		 * Construct an array claim from a set of strings.
+		 * \param s Strings to store.
+		 */
 		JWT_CLAIM_EXPLICIT basic_claim(const set_t& s) : val(typename json_traits::array_type(s.begin(), s.end())) {}
+		/**
+		 * Construct an array claim from a range.
+		 * \tparam Iterator Input iterator type.
+		 * \param begin Iterator to the first element.
+		 * \param end Iterator past the last element.
+		 */
 		template<typename Iterator>
 		basic_claim(Iterator begin, Iterator end) : val(typename json_traits::array_type(begin, end)) {}
 
@@ -2647,7 +2714,8 @@ namespace jwt {
 
 		/**
 		 * Parse input stream into underlying JSON value
-		 * \return input stream
+		 * \param is Input stream containing a JSON value.
+		 * \return The input stream.
 		 */
 		std::istream& operator>>(std::istream& is) {
 			typename json_traits::string_type buffer{std::istreambuf_iterator<char>(is),
@@ -2658,7 +2726,8 @@ namespace jwt {
 
 		/**
 		 * Serialize claim to output stream from wrapped JSON value
-		 * \return output stream
+		 * \param os Output stream to write to.
+		 * \return The output stream.
 		 */
 		std::ostream& operator<<(std::ostream& os) { return os << json_traits::serialize(val); }
 
@@ -2858,21 +2927,21 @@ namespace jwt {
 		/**
 		 * Get issuer claim
 		 * \return issuer as string
-		 * \throw std::runtime_error If claim was not present
+		 * \throw error::claim_not_present_exception If claim was not present
 		 * \throw std::bad_cast Claim was present but not a string (Should not happen in a valid token)
 		 */
 		typename json_traits::string_type get_issuer() const { return get_payload_claim("iss").as_string(); }
 		/**
 		 * Get subject claim
 		 * \return subject as string
-		 * \throw std::runtime_error If claim was not present
+		 * \throw error::claim_not_present_exception If claim was not present
 		 * \throw std::bad_cast Claim was present but not a string (Should not happen in a valid token)
 		 */
 		typename json_traits::string_type get_subject() const { return get_payload_claim("sub").as_string(); }
 		/**
 		 * Get audience claim
-		 * \return audience as a set of strings
-		 * \throw std::runtime_error If claim was not present
+		 * \return audience as a set of strings. A string audience is returned as a set containing that string.
+		 * \throw error::claim_not_present_exception If claim was not present
 		 * \throw std::bad_cast Claim was present but not a set (Should not happen in a valid token)
 		 */
 		typename basic_claim_t::set_t get_audience() const {
@@ -2884,33 +2953,34 @@ namespace jwt {
 		/**
 		 * Get expires claim
 		 * \return expires as a date in utc
-		 * \throw std::runtime_error If claim was not present
+		 * \throw error::claim_not_present_exception If claim was not present
 		 * \throw std::bad_cast Claim was present but not a date (Should not happen in a valid token)
 		 */
 		date get_expires_at() const { return get_payload_claim("exp").as_date(); }
 		/**
 		 * Get not valid before claim
 		 * \return nbf date in utc
-		 * \throw std::runtime_error If claim was not present
+		 * \throw error::claim_not_present_exception If claim was not present
 		 * \throw std::bad_cast Claim was present but not a date (Should not happen in a valid token)
 		 */
 		date get_not_before() const { return get_payload_claim("nbf").as_date(); }
 		/**
 		 * Get issued at claim
 		 * \return issued at as date in utc
-		 * \throw std::runtime_error If claim was not present
+		 * \throw error::claim_not_present_exception If claim was not present
 		 * \throw std::bad_cast Claim was present but not a date (Should not happen in a valid token)
 		 */
 		date get_issued_at() const { return get_payload_claim("iat").as_date(); }
 		/**
 		 * Get id claim
 		 * \return id as string
-		 * \throw std::runtime_error If claim was not present
+		 * \throw error::claim_not_present_exception If claim was not present
 		 * \throw std::bad_cast Claim was present but not a string (Should not happen in a valid token)
 		 */
 		typename json_traits::string_type get_id() const { return get_payload_claim("jti").as_string(); }
 		/**
 		 * Check if a payload claim is present
+		 * \param name Claim name to check.
 		 * \return true if claim was present, false otherwise
 		 */
 		bool has_payload_claim(const typename json_traits::string_type& name) const noexcept {
@@ -2918,8 +2988,9 @@ namespace jwt {
 		}
 		/**
 		 * Get payload claim
+		 * \param name Name of the claim to retrieve.
 		 * \return Requested claim
-		 * \throw std::runtime_error If claim was not present
+		 * \throw error::claim_not_present_exception If claim was not present
 		 */
 		basic_claim_t get_payload_claim(const typename json_traits::string_type& name) const {
 			return payload_claims.get_claim(name);
@@ -2960,33 +3031,34 @@ namespace jwt {
 		/**
 		 * Get algorithm claim
 		 * \return algorithm as string
-		 * \throw std::runtime_error If claim was not present
+		 * \throw error::claim_not_present_exception If claim was not present
 		 * \throw std::bad_cast Claim was present but not a string (Should not happen in a valid token)
 		 */
 		typename json_traits::string_type get_algorithm() const { return get_header_claim("alg").as_string(); }
 		/**
 		 * Get type claim
 		 * \return type as a string
-		 * \throw std::runtime_error If claim was not present
+		 * \throw error::claim_not_present_exception If claim was not present
 		 * \throw std::bad_cast Claim was present but not a string (Should not happen in a valid token)
 		 */
 		typename json_traits::string_type get_type() const { return get_header_claim("typ").as_string(); }
 		/**
 		 * Get content type claim
 		 * \return content type as string
-		 * \throw std::runtime_error If claim was not present
+		 * \throw error::claim_not_present_exception If claim was not present
 		 * \throw std::bad_cast Claim was present but not a string (Should not happen in a valid token)
 		 */
 		typename json_traits::string_type get_content_type() const { return get_header_claim("cty").as_string(); }
 		/**
 		 * Get key id claim
 		 * \return key id as string
-		 * \throw std::runtime_error If claim was not present
+		 * \throw error::claim_not_present_exception If claim was not present
 		 * \throw std::bad_cast Claim was present but not a string (Should not happen in a valid token)
 		 */
 		typename json_traits::string_type get_key_id() const { return get_header_claim("kid").as_string(); }
 		/**
 		 * Check if a header claim is present
+		 * \param name Claim name to check.
 		 * \return true if claim was present, false otherwise
 		 */
 		bool has_header_claim(const typename json_traits::string_type& name) const noexcept {
@@ -2994,8 +3066,9 @@ namespace jwt {
 		}
 		/**
 		 * Get header claim
+		 * \param name Name of the claim to retrieve.
 		 * \return Requested claim
-		 * \throw std::runtime_error If claim was not present
+		 * \throw error::claim_not_present_exception If claim was not present
 		 */
 		basic_claim_t get_header_claim(const typename json_traits::string_type& name) const {
 			return header_claims.get_claim(name);
@@ -3394,6 +3467,12 @@ namespace jwt {
 		 */
 		template<typename json_traits>
 		struct verify_context {
+			/**
+			 * Create the context shared by a verifier's claim checks.
+			 * \param ctime Current time used for time-based checks.
+			 * \param j Decoded JWT to verify.
+			 * \param l Default leeway, in seconds.
+			 */
 			verify_context(date ctime, const decoded_jwt<json_traits>& j, size_t l)
 				: current_time(ctime), jwt(j), default_leeway(l) {}
 			/// Current time, retrieved from the verifiers clock and cached for performance and consistency
@@ -3403,7 +3482,7 @@ namespace jwt {
 			/// The configured default leeway for this verification
 			size_t default_leeway{0};
 
-			/// The claim key to apply this comparison on
+			/// The claim key to apply this comparison to.
 			typename json_traits::string_type claim_key{};
 
 			/**
@@ -3465,7 +3544,13 @@ namespace jwt {
 		 */
 		template<typename json_traits, bool in_header = false>
 		struct equals_claim {
+			/// Expected claim value.
 			const basic_claim<json_traits> expected;
+			/**
+			 * Compare the configured claim to the expected value.
+			 * \param ctx Verification context containing the token and claim key.
+			 * \param ec Set to the corresponding verification error if the check fails.
+			 */
 			void operator()(const verify_context<json_traits>& ctx, std::error_code& ec) const {
 				auto jc = ctx.get_claim(in_header, expected.get_type(), ec);
 				if (ec) return;
@@ -3494,7 +3579,13 @@ namespace jwt {
 		 */
 		template<typename json_traits, bool in_header = false>
 		struct date_before_claim {
+			/// Allowed clock skew, in seconds.
 			const size_t leeway;
+			/**
+			 * Check that the claim's time has not passed, allowing for leeway.
+			 * \param ctx Verification context containing the token and current time.
+			 * \param ec Set to the corresponding verification error if the check fails.
+			 */
 			void operator()(const verify_context<json_traits>& ctx, std::error_code& ec) const {
 				auto jc = ctx.get_claim(in_header, json::type::integer, ec);
 				if (ec) return;
@@ -3511,7 +3602,13 @@ namespace jwt {
 		 */
 		template<typename json_traits, bool in_header = false>
 		struct date_after_claim {
+			/// Allowed clock skew, in seconds.
 			const size_t leeway;
+			/**
+			 * Check that the claim's time has been reached, allowing for leeway.
+			 * \param ctx Verification context containing the token and current time.
+			 * \param ec Set to the corresponding verification error if the check fails.
+			 */
 			void operator()(const verify_context<json_traits>& ctx, std::error_code& ec) const {
 				auto jc = ctx.get_claim(in_header, json::type::integer, ec);
 				if (ec) return;
@@ -3529,7 +3626,13 @@ namespace jwt {
 		 */
 		template<typename json_traits, bool in_header = false>
 		struct is_subset_claim {
+			/// Expected set of claim values.
 			const typename basic_claim<json_traits>::set_t expected;
+			/**
+			 * Check that every expected value appears in the token's claim.
+			 * \param ctx Verification context containing the token and claim key.
+			 * \param ec Set to the corresponding verification error if the check fails.
+			 */
 			void operator()(const verify_context<json_traits>& ctx, std::error_code& ec) const {
 				auto c = ctx.get_claim(in_header, ec);
 				if (ec) return;
@@ -3558,11 +3661,23 @@ namespace jwt {
 		 */
 		template<typename json_traits, bool in_header = false>
 		struct insensitive_string_claim {
+			/// Expected string after locale-aware lowercasing.
 			const typename json_traits::string_type expected;
+			/// Locale used to normalize both strings.
 			std::locale locale;
+			/**
+			 * Construct a case-insensitive string comparison.
+			 * \param e Expected claim value.
+			 * \param loc Locale used for case conversion.
+			 */
 			insensitive_string_claim(const typename json_traits::string_type& e, std::locale loc)
 				: expected(to_lower_unicode(e, loc)), locale(loc) {}
 
+			/**
+			 * Compare the claim to the expected string without case sensitivity.
+			 * \param ctx Verification context containing the token and claim key.
+			 * \param ec Set to the corresponding verification error if the check fails.
+			 */
 			void operator()(const verify_context<json_traits>& ctx, std::error_code& ec) const {
 				const auto c = ctx.get_claim(in_header, json::type::string, ec);
 				if (ec) return;
@@ -3571,6 +3686,12 @@ namespace jwt {
 				}
 			}
 
+			/**
+			 * Convert a multibyte string to lowercase using the specified locale.
+			 * \param str String to convert.
+			 * \param loc Locale used for character conversion and lowercasing.
+			 * \return Lowercase string.
+			 */
 			static std::string to_lower_unicode(const std::string& str, const std::locale& loc) {
 				std::mbstate_t state = std::mbstate_t();
 				const char* in_next = str.data();
@@ -3897,9 +4018,18 @@ namespace jwt {
 		const details::map_of_claims<json_traits> jwk_claims;
 
 	public:
+		/**
+		 * Parse a JWK from a JSON string.
+		 * \param str JSON object representing the JWK.
+		 * \throws error::invalid_json_exception if the input is not a valid JSON object.
+		 */
 		JWT_CLAIM_EXPLICIT jwk(const typename json_traits::string_type& str)
 			: jwk_claims(details::map_of_claims<json_traits>::parse_claims(str)) {}
 
+		/**
+		 * Construct a JWK from a parsed JSON value.
+		 * \param json JSON object representing the JWK.
+		 */
 		JWT_CLAIM_EXPLICIT jwk(const typename json_traits::value_type& json)
 			: jwk_claims(json_traits::as_object(json)) {}
 
@@ -3908,7 +4038,7 @@ namespace jwt {
 		 *
 		 * This returns the general type (e.g. RSA or EC), not a specific algorithm value.
 		 * \return key type as string
-		 * \throw std::runtime_error If claim was not present
+		 * \throw error::claim_not_present_exception If claim was not present
 		 * \throw std::bad_cast Claim was present but not a string (Should not happen in a valid token)
 		 */
 		typename json_traits::string_type get_key_type() const { return get_jwk_claim("kty").as_string(); }
@@ -3916,7 +4046,7 @@ namespace jwt {
 		/**
 		 * Get public key usage claim
 		 * \return usage parameter as string
-		 * \throw std::runtime_error If claim was not present
+		 * \throw error::claim_not_present_exception If claim was not present
 		 * \throw std::bad_cast Claim was present but not a string (Should not happen in a valid token)
 		 */
 		typename json_traits::string_type get_use() const { return get_jwk_claim("use").as_string(); }
@@ -3924,7 +4054,7 @@ namespace jwt {
 		/**
 		 * Get key operation types claim
 		 * \return key operation types as a set of strings
-		 * \throw std::runtime_error If claim was not present
+		 * \throw error::claim_not_present_exception If claim was not present
 		 * \throw std::bad_cast Claim was present but not a string (Should not happen in a valid token)
 		 */
 		typename basic_claim_t::set_t get_key_operations() const { return get_jwk_claim("key_ops").as_set(); }
@@ -3932,7 +4062,7 @@ namespace jwt {
 		/**
 		 * Get algorithm claim
 		 * \return algorithm as string
-		 * \throw std::runtime_error If claim was not present
+		 * \throw error::claim_not_present_exception If claim was not present
 		 * \throw std::bad_cast Claim was present but not a string (Should not happen in a valid token)
 		 */
 		typename json_traits::string_type get_algorithm() const { return get_jwk_claim("alg").as_string(); }
@@ -3940,7 +4070,7 @@ namespace jwt {
 		/**
 		 * Get key id claim
 		 * \return key id as string
-		 * \throw std::runtime_error If claim was not present
+		 * \throw error::claim_not_present_exception If claim was not present
 		 * \throw std::bad_cast Claim was present but not a string (Should not happen in a valid token)
 		 */
 		typename json_traits::string_type get_key_id() const { return get_jwk_claim("kid").as_string(); }
@@ -3952,7 +4082,7 @@ namespace jwt {
 		 * https://www.iana.org/assignments/jose/jose.xhtml#table-web-key-elliptic-curve
 		 *
 		 * \return curve as string
-		 * \throw std::runtime_error If claim was not present
+		 * \throw error::claim_not_present_exception If claim was not present
 		 * \throw std::bad_cast Claim was present but not a string (Should not happen in a valid token)
 		 */
 		typename json_traits::string_type get_curve() const { return get_jwk_claim("crv").as_string(); }
@@ -3960,15 +4090,15 @@ namespace jwt {
 		/**
 		 * Get x5c claim
 		 * \return x5c as an array
-		 * \throw std::runtime_error If claim was not present
-		 * \throw std::bad_cast Claim was present but not a array (Should not happen in a valid token)
+		 * \throw error::claim_not_present_exception If claim was not present
+		 * \throw std::bad_cast Claim was present but not an array (Should not happen in a valid token)
 		 */
 		typename json_traits::array_type get_x5c() const { return get_jwk_claim("x5c").as_array(); };
 
 		/**
 		 * Get X509 URL claim
 		 * \return x5u as string
-		 * \throw std::runtime_error If claim was not present
+		 * \throw error::claim_not_present_exception If claim was not present
 		 * \throw std::bad_cast Claim was present but not a string (Should not happen in a valid token)
 		 */
 		typename json_traits::string_type get_x5u() const { return get_jwk_claim("x5u").as_string(); };
@@ -3976,7 +4106,7 @@ namespace jwt {
 		/**
 		 * Get X509 thumbprint claim
 		 * \return x5t as string
-		 * \throw std::runtime_error If claim was not present
+		 * \throw error::claim_not_present_exception If claim was not present
 		 * \throw std::bad_cast Claim was present but not a string (Should not happen in a valid token)
 		 */
 		typename json_traits::string_type get_x5t() const { return get_jwk_claim("x5t").as_string(); };
@@ -3984,15 +4114,15 @@ namespace jwt {
 		/**
 		 * Get X509 SHA256 thumbprint claim
 		 * \return x5t#S256 as string
-		 * \throw std::runtime_error If claim was not present
+		 * \throw error::claim_not_present_exception If claim was not present
 		 * \throw std::bad_cast Claim was present but not a string (Should not happen in a valid token)
 		 */
 		typename json_traits::string_type get_x5t_sha256() const { return get_jwk_claim("x5t#S256").as_string(); };
 
 		/**
 		 * Get x5c claim as a string
-		 * \return x5c as an string
-		 * \throw std::runtime_error If claim was not present
+		 * \return x5c as a string
+		 * \throw error::claim_not_present_exception If claim was not present or the array is empty
 		 * \throw std::bad_cast Claim was present but not a string (Should not happen in a valid token)
 		 */
 		typename json_traits::string_type get_x5c_key_value() const {
@@ -4064,6 +4194,7 @@ namespace jwt {
 
 		/**
 		 * Check if a jwk claim is present
+		 * \param name Claim name to check.
 		 * \return true if claim was present, false otherwise
 		 */
 		bool has_jwk_claim(const typename json_traits::string_type& name) const noexcept {
@@ -4072,8 +4203,9 @@ namespace jwt {
 
 		/**
 		 * Get jwk claim by name
+		 * \param name Name of the claim to retrieve.
 		 * \return Requested claim
-		 * \throw std::runtime_error If claim was not present
+		 * \throw error::claim_not_present_exception If claim was not present
 		 */
 		basic_claim_t get_jwk_claim(const typename json_traits::string_type& name) const {
 			return jwk_claims.get_claim(name);
@@ -4109,7 +4241,9 @@ namespace jwt {
 		using jwks_t = jwk<json_traits>;
 		/// Type specialization for the vector of JWK
 		using jwks_vector_t = std::vector<jwks_t>;
+		/// Iterator over JWKs in the set.
 		using iterator = typename jwks_vector_t::iterator;
+		/// Const iterator over JWKs in the set.
 		using const_iterator = typename jwks_vector_t::const_iterator;
 
 		/**
@@ -4120,7 +4254,7 @@ namespace jwt {
 		/**
 		 * Parses a string buffer to extract the JWKS.
 		 * \param str buffer containing JSON object representing a JWKS
-		 * \throw error::invalid_json_exception or underlying JSON implation error if the JSON is
+		 * \throw error::invalid_json_exception or an underlying JSON implementation error if the JSON is
 		 *        invalid with regards to the JWKS specification
 		*/
 		JWT_CLAIM_EXPLICIT jwks(const typename json_traits::string_type& str) {
@@ -4135,15 +4269,22 @@ namespace jwt {
 						   [](const typename json_traits::value_type& val) { return jwks_t{val}; });
 		}
 
+		/// Return an iterator to the first JWK.
 		iterator begin() { return jwk_claims.begin(); }
+		/// Return an iterator past the last JWK.
 		iterator end() { return jwk_claims.end(); }
+		/// Return a const iterator to the first JWK.
 		const_iterator cbegin() const { return jwk_claims.begin(); }
+		/// Return a const iterator past the last JWK.
 		const_iterator cend() const { return jwk_claims.end(); }
+		/// Return a const iterator to the first JWK.
 		const_iterator begin() const { return jwk_claims.begin(); }
+		/// Return a const iterator past the last JWK.
 		const_iterator end() const { return jwk_claims.end(); }
 
 		/**
 		 * Check if a jwk with the kid is present
+		 * \param key_id Key identifier to search for.
 		 * \return true if jwk was present, false otherwise
 		 */
 		bool has_jwk(const typename json_traits::string_type& key_id) const noexcept {
@@ -4152,8 +4293,9 @@ namespace jwt {
 
 		/**
 		 * Get jwk
+		 * \param key_id Key identifier of the JWK to retrieve.
 		 * \return Requested jwk by key_id
-		 * \throw std::runtime_error If jwk was not present
+		 * \throw error::claim_not_present_exception If jwk was not present
 		 */
 		jwks_t get_jwk(const typename json_traits::string_type& key_id) const {
 			const auto maybe = find_by_kid(key_id);
@@ -4218,6 +4360,10 @@ namespace jwt {
 
 	/**
 	 * Return a builder instance to create a new token
+	 *
+	 * \tparam json_traits JSON implementation traits
+	 * \param c Clock instance to use
+	 * \return builder instance
 	 */
 	template<typename json_traits>
 	builder<default_clock, json_traits> create(default_clock c = {}) {
@@ -4225,7 +4371,7 @@ namespace jwt {
 	}
 
 	/**
-	 * \brief Decode a token. This can be used to to help access important feild like 'x5c'
+	 * \brief Decode a token. This can be used to help access important fields like 'x5c'
 	 * for verifying tokens. See associated example rsa-verify.cpp for more details.
 	 *
 	 * \tparam json_traits JSON implementation traits
@@ -4244,7 +4390,7 @@ namespace jwt {
 	}
 
 	/**
-	 * Decode a token. This can be used to to help access important feild like 'x5c'
+	 * Decode a token. This can be used to help access important fields like 'x5c'
 	 * for verifying tokens. See associated example rsa-verify.cpp for more details.
 	 *
 	 * \tparam json_traits JSON implementation traits
@@ -4268,8 +4414,8 @@ namespace jwt {
 		return jwk<json_traits>(jwk_);
 	}
 	/**
-	 * Parse a JSON Web Key Set. This can be used to to help access
-	 * important feild like 'x5c' for verifying tokens. See example
+	 * Parse a JSON Web Key Set. This can be used to help access
+	 * important fields like 'x5c' for verifying tokens. See example
 	 * jwks-verify.cpp for more information.
 	 *
 	 * \tparam json_traits JSON implementation traits

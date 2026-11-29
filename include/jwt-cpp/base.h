@@ -302,6 +302,10 @@ namespace jwt {
 		 * A Generic base64 encode function that supports any "alphabet"
 		 * such as jwt::alphabet::base64 
 		 * 
+		 * \tparam T Alphabet type providing the encoding character map and padding.
+		 * \param bin Binary data to encode.
+		 * \return Base64-encoded data.
+		 *
 		 * \code
 		 * const auto b64 = jwt::base::encode<jwt::alphabet::base64>("example_data")
 		 * \endcode
@@ -316,6 +320,11 @@ namespace jwt {
 		 * A Generic base64 decoding function that supports any "alphabet"
 		 * such as jwt::alphabet::base64 
 		 * 
+		 * \tparam T Alphabet type providing the decoding character map and padding.
+		 * \param base Base64-encoded data to decode.
+		 * \return Decoded binary data.
+		 * \throws std::runtime_error If the input has invalid padding, length, or characters.
+		 *
 		 * \code
 		 * const auto b64 = jwt::base::decode<jwt::alphabet::base64>("ZXhhbXBsZV9kYXRh")
 		 * \endcode
@@ -330,6 +339,10 @@ namespace jwt {
 		 * A Generic base64 pad function that supports any "alphabet"
 		 * such as jwt::alphabet::base64 
 		 * 
+		 * \tparam T Alphabet type providing the padding string.
+		 * \param base Base64-encoded data to pad.
+		 * \return Input with padding appended to a multiple of four characters.
+		 *
 		 * \code
 		 * const auto b64 = jwt::base::pad<jwt::alphabet::base64>("ZXhhbXBsZV9kYQ")
 		 * \endcode
@@ -344,6 +357,10 @@ namespace jwt {
 		 * A Generic base64 trim function that supports any "alphabet"
 		 * such as jwt::alphabet::base64 
 		 * 
+		 * \tparam T Alphabet type providing the padding string.
+		 * \param base Base64-encoded data to trim.
+		 * \return Input with trailing padding removed.
+		 *
 		 * \code
 		 * const auto b64 = jwt::base::trim<jwt::alphabet::base64>("ZXhhbXBsZV9kYQ==")
 		 * \endcode

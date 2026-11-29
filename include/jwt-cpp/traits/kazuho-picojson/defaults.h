@@ -47,7 +47,7 @@ namespace jwt {
 	 * It should ensure the padding of the input and then base64url decode and
 	 * return the results.
 	 * \param token Token to decode
-	 * \param decode The token to parse
+	 * \param decode The callable used to pad and base64url-decode the token
 	 * \return Decoded token
 	 * \throw std::invalid_argument Token is not in correct format
 	 * \throw std::runtime_error Base64 decoding failed or invalid json
